@@ -29,8 +29,15 @@ def jpeg_size(data: bytes) -> tuple[int, int]:
 
 
 def main() -> None:
+    """Validate the bundled JPEG, then copy it verbatim to the output path.
+
+    The copy is byte-for-byte (no re-encode), so the submitted picture keeps
+    its original quality; the assertions below guard the size, dimensions,
+    and completeness of the file before and after that copy.
+    """
     with open(SOURCE, "rb") as fh:
         data = fh.read()
+    assert data, "entry.jpg is empty"
     # Fail loudly rather than submit an over-limit or wrong-size picture.
     assert len(data) <= MAX_BYTES, f"image is {len(data)} bytes, limit {MAX_BYTES}"
     assert jpeg_size(data) == (1024, 1024), f"image is {jpeg_size(data)}, want (1024, 1024)"
@@ -40,6 +47,8 @@ def main() -> None:
     path = "/output/entry.png"
     shutil.copyfile(SOURCE, path)
     os.chmod(path, 0o644)
+    # Confirm the copy landed intact before reporting success.
+    assert os.path.getsize(path) == len(data), "copied file size mismatch"
     print(f"wrote {path}: {len(data)} bytes, 1024x1024")
 
 
