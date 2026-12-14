@@ -34,6 +34,8 @@ def main() -> None:
     # Fail loudly rather than submit an over-limit or wrong-size picture.
     assert len(data) <= MAX_BYTES, f"image is {len(data)} bytes, limit {MAX_BYTES}"
     assert jpeg_size(data) == (1024, 1024), f"image is {jpeg_size(data)}, want (1024, 1024)"
+    # A truncated upload would still pass the header checks above.
+    assert data[-2:] == b"\xff\xd9", "JPEG missing end-of-image marker (truncated?)"
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.png"
     shutil.copyfile(SOURCE, path)
